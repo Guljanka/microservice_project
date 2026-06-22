@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+spec:
+  replicas: 4
+
+  strategy:
+    type: RollingUpdate
+
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      app: frontend-serv
+  template:
+    metadata:
+      labels:
+        app: frontend-serv
+    spec:
+      containers:
+        - name: frontend-container
+          image: 851771533724.dkr.ecr.us-east-2.amazonaws.com/frontend-serv:v7
+          ports:
+            - containerPort: 3000
+          env:
+            - name: COURSE_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: frontend-config
+                  key: COURSE_API_URL
+            - name: STUDENT_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: frontend-config
+                  key: STUDENT_API_URL
